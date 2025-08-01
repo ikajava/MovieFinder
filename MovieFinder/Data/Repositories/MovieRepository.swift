@@ -122,15 +122,3 @@ extension DIContainer {
         )
     }
 }
-
-private extension MovieDetails {
-    init (_ movieDetailDTO: MovieDetailDTO) {
-        
-    }
-}
-
-
-
-struct MovieDetailDTO: Decodable {
-    
-}
