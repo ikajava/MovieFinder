@@ -21,6 +21,9 @@ struct DIContainer {
     }
     
     private func configureURLSession(apiResourcesConfig: APIResourcesConfig) -> URLSession {
+        guard apiResourcesConfig.apiKey.isEmpty == false else {
+            fatalError("Please, provide themoviedb.org API key in DefaultAPIResourcesConfig.swift")
+        }
         let config = URLSessionConfiguration.default
         config.httpAdditionalHeaders = ["Authorization": "Bearer \(apiResourcesConfig.apiKey)"]
         let urlSession = URLSession(configuration: config)
