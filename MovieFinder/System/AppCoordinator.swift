@@ -22,7 +22,7 @@ final class AppCoordinator: ObservableObject {
         case .movieList:
             MovieListView(diContainer: container)
         case .movieDetails(let id):
-            MovieDetailsView(id: id)
+            MovieDetailsView(diContainer: container, movieId: id)
         }
     }
 }

@@ -10,7 +10,7 @@ struct MovieResult {
     let movies: [Movie]
 }
 
-struct Movie {
+struct Movie: Hashable {
     let id: Int
     let overview: String
     let popularity: Double
@@ -18,4 +18,5 @@ struct Movie {
     let releaseDate: String
     let voteAverage: Double
     let title: String
+    let genresIds: [Int]
 }

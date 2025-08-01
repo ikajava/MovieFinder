@@ -12,9 +12,11 @@ protocol GetMoviesUsecase {
 }
 
 struct DefaultGetMoviesUsecase: GetMoviesUsecase {
-    let repository: MovieListRepository
+    let movieRepository: MovieRepository
+    let genreRepository: GenreRepository
     
     func execute(page: Int) async throws -> MovieResult {
-        try await repository.getMovies(page: page)
+        _ = try await genreRepository.getGenres()
+        return try await movieRepository.getMovies(page: page)
     }
 }

@@ -9,4 +9,5 @@ enum APIError: Error {
     case unexpectedError
     case httpError(statusCode: Int)
     case encodingFailure
+    case networkingFailure
 }

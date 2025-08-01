@@ -8,29 +8,76 @@
 import XCTest
 @testable import MovieFinder
 
-final class MovieFinderTests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+final class MovieRepositoryTests: XCTestCase {
+    
+    func testMovieFetchSuccessfulIfExistLocally() async throws {
+        let (sut, spy) = makeSUT()
+        let expectation = await MovieEntity(movie: Movie.mock(id: 1), context: spy.coreDataStack.getContext())
+        spy.dataSource.expectedMovieEntities[Int(expectation.id)] = expectation
+        let movie = try await sut.getMovie(by: Int(expectation.id))
+        XCTAssertEqual(1, movie?.id)
+    }
+    
+    func testMovieFetchFailedIfNotExistLocally() async throws {
+        let (sut, _) = makeSUT()
+        let movie = try await sut.getMovie(by: 1)
+        XCTAssertNil(movie)
+    }
+    
+    func testGetMoviesCallsNetworkIfLocalIsEmpty() async throws {
+        let (sut, spy) = makeSUT()
+        XCTAssertEqual(spy.networking.numberOfMethodCall, 0)
+        spy.networking.expectedData = MovieResultDTO.mock()
+        _ = try await sut.getMovies()
+        XCTAssertEqual(spy.networking.numberOfMethodCall, 1)
+    }
+    
+    func testGetMoviesRetursLocalDataIfAvailable() async throws {
+        let (sut, spy) = makeSUT()
+        spy.dataSource.expectedMovieEntities[1] = await MovieEntity(movie: Movie.mock(id: 1), context: spy.coreDataStack.getContext())
+        let _ = try await sut.getMovies()
+        XCTAssertEqual(spy.networking.numberOfMethodCall, 0)
+    }
+    
+    func testGetMoviesStoresRemoteMoviesLocally() async throws {
+        let (sut, spy) = makeSUT()
+        let expectation = MovieResultDTO.mock()
+        spy.networking.expectedData = expectation
+        _ = try await sut.getMovies()
+        XCTAssertEqual(spy.dataSource.expectedMovieEntities.count, 1)
+        XCTAssertEqual(spy.dataSource.expectedMovieEntities[1]?.title, expectation.results[0].title)
+    }
+    
+    func testSearchMoviesCallsNetworkIfLocalIsEmpty() async throws {
+        let (sut, spy) = makeSUT()
+        XCTAssertEqual(spy.networking.numberOfMethodCall, 0)
+        spy.networking.expectedData = MovieResultDTO.mock()
+        _ = try await sut.searchMovies(query: "")
+        XCTAssertEqual(spy.networking.numberOfMethodCall, 1)
+    }
+    
+    func testSearchMoviesStoresRemoteMoviesLocally() async throws {
+        let (sut, spy) = makeSUT()
+        let expectation = MovieResultDTO.mock()
+        spy.networking.expectedData = expectation
+        _ = try await sut.searchMovies(query: "")
+        XCTAssertEqual(spy.dataSource.expectedMovieEntities.count, 1)
+        XCTAssertEqual(spy.dataSource.expectedMovieEntities[1]?.title, expectation.results[0].title)
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    private func makeSUT() -> (DefaultMovieRepository, Spy) {
+        let spy = Spy()
+        return (DefaultMovieRepository(
+            networking: spy.networking,
+            apiResourcesConfig: APIResourcesConfigMock(),
+            localDataSource: spy.dataSource,
+            userDefaults: UserDefaults()
+        ), spy)
     }
-
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // Any test you write for XCTest can be annotated as throws and async.
-        // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-        // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
+    
+    private final class Spy {
+        let coreDataStack = DefaultCoreDataStack(modelName: "db_model", inMemory: true)
+        let networking = NetworkingSpy()
+        lazy var dataSource = LocalDataSourceSpy(coreDataStack: coreDataStack)
     }
-
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
-        }
-    }
-
 }

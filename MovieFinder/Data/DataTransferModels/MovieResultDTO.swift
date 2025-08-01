@@ -21,22 +21,22 @@ struct MovieResultDTO: Decodable {
 
 struct MovieDTO: Decodable {
     let id: Int
-    let originalTitle: String
-    let overview: String
-    let popularity: Double
-    let posterPath: String
-    let releaseDate: String
-    let voteAverage: Double
-    let title: String
+    let overview: String?
+    let popularity: Double?
+    let posterPath: String?
+    let releaseDate: String?
+    let voteAverage: Double?
+    let title: String?
+    let genreIds: [Int]
 
     enum CodingKeys: String, CodingKey {
         case id = "id"
-        case originalTitle = "original_title"
         case overview = "overview"
         case popularity = "popularity"
         case posterPath = "poster_path"
         case releaseDate = "release_date"
         case title = "title"
         case voteAverage = "vote_average"
+        case genreIds = "genre_ids"
     }
 }

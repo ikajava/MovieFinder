@@ -17,27 +17,48 @@ struct MovieListView: View {
     var body: some View {
         content()
             .task {
-                await viewModel.onLoad()
+                await viewModel.loadMovies()
             }
+            .alert(
+                "Alert!",
+                isPresented: $viewModel.showAlert,
+                actions: {
+                    Button {
+                        Task {
+                            await viewModel.loadMovies()
+                        }
+                    } label: {
+                        Text("Reload")
+                    }
+                    Button("Cancel", role: .cancel) {}
+                    
+                }, message: {
+                    Text(viewModel.alertMessage)
+                })
     }
     
     @ViewBuilder
     func content() -> some View {
         switch viewModel.screenState {
         case .loading:
-            Text("Loading...")
+            VStack {
+                ProgressView()
+                Text("Loading...")
+            }
+            
         case .loaded(let movies):
+            SearchBar(text: $viewModel.searchText)
             List(movies.indices, id: \.self) { movieIdx in
                 MovieCell(viewData: movies[movieIdx]) {
                     router.push(.movieDetails(id: movies[movieIdx].id))
                 }.task {
                     if movieIdx == movies.count - 1 {
-                        await viewModel.onLoad()
+                        await viewModel.loadMovies()
                     }
                 }
-            }.listStyle(.plain)
-        case .error(let error):
-            Text("Error: \(error)")
+            }
+            .listStyle(.plain)
+            .scrollDismissesKeyboard(.immediately)
         }
     }
 }
